@@ -71,7 +71,6 @@ export class CubemapSampler {
   private readonly tickPeriod: number
 
   // Scratch vectors reused in the hot loop to avoid allocations.
-  private readonly tmpDir = new Vector3()
   private readonly tmpLookAt = new Vector3()
   private readonly tmpUp = new Vector3()
 
@@ -161,7 +160,10 @@ export class CubemapSampler {
   private sampleOnce(
     scene: Scene,
     lidarPosition: Vector3,
-    _lidarQuaternion: Quaternion,
+    // Kept in the signature for API symmetry with tick(); the 6-face cube
+    // is axis-aligned so orientation is baked into dominant-axis selection,
+    // not the per-face cameras.
+    _lidarQuaternion: Quaternion, // eslint-disable-line @typescript-eslint/no-unused-vars
   ): void {
     const renderer = this.renderer
     const prevTarget = renderer.getRenderTarget()

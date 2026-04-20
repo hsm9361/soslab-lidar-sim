@@ -1,15 +1,15 @@
 /**
  * Minimal HUD overlay:
- *   - top-left: brand + active lidar spec
- *   - bottom-center: controls hint
+ *   - top-left brand-ish shadow layer (no longer shows lidar spec — SpecPanel owns that)
+ *   - bottom-center controls hint
+ *   - bottom-left: live perf readout polled from window.__perfProbe (1 Hz)
  *   - center: crosshair dot
+ *
+ * No props — all lidar info now lives in SpecPanel; scene/lidar selectors are
+ * rendered by App directly.
  */
 
-import type { LidarSpec } from '../types'
-
-interface Props {
-  spec: LidarSpec
-}
+import { useEffect, useState } from 'react'
 
 const panel: React.CSSProperties = {
   position: 'absolute',
@@ -20,27 +20,54 @@ const panel: React.CSSProperties = {
   letterSpacing: 0.2,
 }
 
-export default function Overlay({ spec }: Props) {
+function PerfReadout() {
+  const [snap, setSnap] = useState(() => window.__perfProbe)
+
+  useEffect(() => {
+    // Poll the probe snapshot at 1 Hz — the probe itself re-publishes at 2 Hz,
+    // so we under-sample intentionally to keep the overlay readable.
+    const id = window.setInterval(() => {
+      setSnap(window.__perfProbe)
+    }, 1000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  if (!snap) return null
+
+  return (
+    <div
+      style={{
+        ...panel,
+        bottom: 16,
+        left: 20,
+        fontSize: 11,
+        opacity: 0.7,
+        fontVariantNumeric: 'tabular-nums',
+        fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+      }}
+    >
+      {snap.avgFps.toFixed(0)} fps avg · {snap.minFps.toFixed(0)} min ·{' '}
+      p95 {snap.p95FrameTimeMs.toFixed(1)}ms
+    </div>
+  )
+}
+
+export default function Overlay() {
   return (
     <>
-      {/* Brand + spec */}
+      {/* Brand */}
       <div
         style={{
           ...panel,
           top: 16,
-          left: 20,
+          left: '50%',
+          transform: 'translateX(-50%)',
           fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+          textAlign: 'center',
         }}
       >
         <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: 1 }}>
           SOSLAB
-        </div>
-        <div style={{ marginTop: 4, fontSize: 12, opacity: 0.85 }}>
-          LiDAR: <span style={{ color: '#00ff88' }}>{spec.displayName}</span>
-        </div>
-        <div style={{ marginTop: 2, fontSize: 11, opacity: 0.75 }}>
-          FoV {spec.fovH_deg}° × {spec.fovV_deg}° · Range {spec.rangeMax_m}m ·{' '}
-          {spec.angResH_deg}° · {spec.fps}fps
         </div>
       </div>
 
@@ -57,6 +84,9 @@ export default function Overlay({ spec }: Props) {
       >
         WASD to move · Mouse to look · Click canvas to lock pointer
       </div>
+
+      {/* Perf readout */}
+      <PerfReadout />
 
       {/* Crosshair */}
       <div

@@ -17,10 +17,13 @@ import type { LidarSpec } from '../types'
 
 // Monkey-patch THREE.Mesh once at module load — safe because acceleratedRaycast
 // is fully backward-compatible with the stock raycast implementation.
-// eslint-disable-next-line no-extend-native
-;(THREE.BufferGeometry.prototype as any).computeBoundsTree = computeBoundsTree
-// eslint-disable-next-line no-extend-native
-;(THREE.BufferGeometry.prototype as any).disposeBoundsTree = disposeBoundsTree
+type BvhGeometry = THREE.BufferGeometry & {
+  boundsTree?: unknown
+  computeBoundsTree: typeof computeBoundsTree
+  disposeBoundsTree: typeof disposeBoundsTree
+}
+;(THREE.BufferGeometry.prototype as BvhGeometry).computeBoundsTree = computeBoundsTree
+;(THREE.BufferGeometry.prototype as BvhGeometry).disposeBoundsTree = disposeBoundsTree
 THREE.Mesh.prototype.raycast = acceleratedRaycast
 
 export class RingSampler {
@@ -67,9 +70,9 @@ export class RingSampler {
 
     scene.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return
-      const geo = obj.geometry as THREE.BufferGeometry
+      const geo = obj.geometry as BvhGeometry | undefined
       if (!geo) return
-      if (!(geo as any).boundsTree) {
+      if (!geo.boundsTree) {
         geo.computeBoundsTree()
       }
       this.bvhMeshes.push(obj)
@@ -146,8 +149,8 @@ export class RingSampler {
 
   private _disposeBvh(): void {
     for (const mesh of this.bvhMeshes) {
-      const geo = mesh.geometry as THREE.BufferGeometry
-      if ((geo as any).boundsTree) {
+      const geo = mesh.geometry as BvhGeometry
+      if (geo.boundsTree) {
         geo.disposeBoundsTree()
       }
     }
