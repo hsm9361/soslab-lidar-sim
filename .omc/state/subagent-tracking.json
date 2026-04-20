@@ -1,0 +1,33 @@
+{
+  "agents": [
+    {
+      "agent_id": "a9c3db587a09e0c25",
+      "agent_type": "oh-my-claudecode:architect",
+      "started_at": "2026-04-20T08:55:49.863Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-04-20T09:04:33.866Z",
+      "duration_ms": 524003
+    },
+    {
+      "agent_id": "a4fc691f841f22915",
+      "agent_type": "oh-my-claudecode:critic",
+      "started_at": "2026-04-20T08:50:55.072Z",
+      "parent_mode": "none",
+      "status": "completed",
+      "completed_at": "2026-04-20T08:55:07.806Z",
+      "duration_ms": 252734
+    },
+    {
+      "agent_id": "aea486272c85b5075",
+      "agent_type": "oh-my-claudecode:executor",
+      "started_at": "2026-04-20T09:05:46.004Z",
+      "parent_mode": "none",
+      "status": "running"
+    }
+  ],
+  "total_spawned": 6,
+  "total_completed": 5,
+  "total_failed": 0,
+  "last_updated": "2026-04-20T09:05:46.107Z"
+}
