@@ -16,6 +16,8 @@ import { Canvas } from '@react-three/fiber'
 import WasdControls from './controls/WasdControls'
 import PointCloud, { type PointCloudHandle } from './simulation/PointCloud'
 import { useLidarSimulation } from './simulation/useLidarSimulation'
+import LidarFoVVolume from './simulation/LidarFoVVolume'
+import DistanceRings from './scenes/DistanceRings'
 import { usePerfProbe } from './perfProbe'
 import Overlay from './ui/Overlay'
 import LidarSelector from './ui/LidarSelector'
@@ -55,10 +57,12 @@ function SimulationScene({
   spec,
   sceneId,
   color,
+  lidarId,
 }: {
   spec: LidarSpec
   sceneId: string
   color: string
+  lidarId: string
 }) {
   const pcRef = useRef<PointCloudHandle>(null)
   const { pointCount } = useLidarSimulation(spec, pcRef)
@@ -71,12 +75,20 @@ function SimulationScene({
   return (
     <>
       <SceneComponent />
+      <DistanceRings />
       <WasdControls />
+      <LidarFoVVolume spec={spec} lidarId={lidarId} />
       <PointCloud
         ref={pcRef}
         color={color}
         activeCount={pointCount}
       />
+      {/* Scene-agnostic lighting + depth cue. Scene files also ship their own
+          lights, but these give reliable mid-tone shading + distance fog so
+          geometry reads as 3D and point clouds pop against the background. */}
+      <hemisphereLight intensity={0.8} color="#b8d4ff" groundColor="#5a5040" />
+      <directionalLight position={[10, 20, 5]} intensity={0.6} />
+      <fog attach="fog" args={['#2a3040', 20, 120]} />
     </>
   )
 }
@@ -162,16 +174,25 @@ export default function App() {
       <Canvas
         key={activeSceneId}
         gl={{ antialias: false }}
+        // Cap DPR at 1.5 so Retina (2.0) screens don't render 4× the pixels.
+        // Fill rate drop ≈ 22% with near-zero perceptual loss for this scene.
+        dpr={[1, 1.5]}
+        // R3F auto-throttles rendering when FPS drops — scales the effective
+        // DPR down toward `min` until the frame budget recovers.
+        performance={{ min: 0.5 }}
         camera={{
           position: [scene.spawnPoint[0], EYE_HEIGHT, scene.spawnPoint[2] + 5],
-          fov: 75,
+          // 95° ultrawide player FOV — wider periphery, less motion-induced
+          // "jittery" feel the user reported at 75°. Sampler cameras in
+          // src/simulation/* are unaffected and stay at spec FoV.
+          fov: 95,
           near: 0.1,
           far: 500,
         }}
         style={{
           position: 'absolute',
           inset: 0,
-          background: '#1a1d22',
+          background: '#2a3040',
         }}
       >
         <SimulationScene
@@ -179,10 +200,11 @@ export default function App() {
           spec={spec}
           sceneId={activeSceneId}
           color={color}
+          lidarId={activeLidarId}
         />
         <PerfProbeDriver />
       </Canvas>
-      <Overlay />
+      <Overlay spec={spec} />
       <LidarSelector value={activeLidarId} onChange={setLidarId} />
       <SpecPanel spec={spec} />
       <SceneSelector

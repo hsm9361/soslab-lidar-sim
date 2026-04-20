@@ -11,8 +11,8 @@
  * EXT_color_buffer_float required. Per tick:
  *   1. For each of 6 faces: render scene with MeshDepthMaterial override to
  *      that face's RT (RGBA8 packed depth).
- *   2. After ALL faces rendered, read back each face's pixels (6 × 256²×4B
- *      ≈ 1.5 MB/tick).
+ *   2. After ALL faces rendered, read back each face's pixels (6 × 128²×4B
+ *      ≈ 393 KB/tick).
  *   3. For each output grid cell (i, j) compute the lidar-local ray, pick the
  *      face it hits, sample that face's packed depth, decode to linear
  *      distance, project to world space.
@@ -36,7 +36,12 @@ import {
 } from 'three'
 import type { LidarSpec } from '../types'
 
-const FACE_RES = 256
+// Face resolution: 128² gives 90°/128 ≈ 0.703° per pixel, vs ML-U-190's
+// native angRes of 0.74° — still finer than the sensor's actual angular
+// resolution, so reconstruction quality is preserved. Dropped from 256 to
+// cut per-face render time 4× and readback bytes 4× (6 × 128² × 4 = 393 KB
+// per tick, was 1.5 MB at 256).
+const FACE_RES = 128
 const NUM_FACES = 6
 
 // Face index layout: 0=+X, 1=-X, 2=+Y, 3=-Y, 4=+Z, 5=-Z
