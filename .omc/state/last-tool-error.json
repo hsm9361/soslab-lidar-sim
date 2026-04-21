@@ -1,7 +1,0 @@
-{
-  "tool_name": "Read",
-  "tool_input_preview": "{\"file_path\":\"/Users/hongsamyung/project-soslab/.omc/plans/autopilot-impl.md\"}",
-  "error": "File content (28600 tokens) exceeds maximum allowed tokens (25000). Use offset and limit parameters to read specific portions of the file, or search for specific content instead of reading the whole file.",
-  "timestamp": "2026-04-20T09:05:48.915Z",
-  "retry_count": 1
-}

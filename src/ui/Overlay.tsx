@@ -1,15 +1,15 @@
 /**
  * Minimal HUD overlay:
- *   - top-left brand-ish shadow layer (no longer shows lidar spec — SpecPanel owns that)
- *   - bottom-center controls hint
+ *   - top-center SOSLAB brand
+ *   - top-center instructional banner (Korean) explaining the FoV volume
+ *     and current LiDAR — gives first-time viewers context
+ *   - bottom-center controls hint (Korean)
  *   - bottom-left: live perf readout polled from window.__perfProbe (1 Hz)
  *   - center: crosshair dot
- *
- * No props — all lidar info now lives in SpecPanel; scene/lidar selectors are
- * rendered by App directly.
  */
 
 import { useEffect, useState } from 'react'
+import type { LidarSpec } from '../types'
 
 const panel: React.CSSProperties = {
   position: 'absolute',
@@ -52,7 +52,11 @@ function PerfReadout() {
   )
 }
 
-export default function Overlay() {
+export interface OverlayProps {
+  spec?: LidarSpec
+}
+
+export default function Overlay({ spec }: OverlayProps) {
   return (
     <>
       {/* Brand */}
@@ -71,6 +75,94 @@ export default function Overlay() {
         </div>
       </div>
 
+      {/* Instructional banner */}
+      {spec && (
+        <div
+          style={{
+            ...panel,
+            top: 56,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            width: 420,
+            maxWidth: 'calc(100vw - 40px)',
+            padding: '10px 14px',
+            borderRadius: 8,
+            background: 'rgba(20, 24, 32, 0.55)',
+            backdropFilter: 'blur(6px)',
+            WebkitBackdropFilter: 'blur(6px)',
+            border: '1px solid rgba(255,255,255,0.08)',
+            fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+            fontSize: 12,
+            lineHeight: 1.6,
+            textAlign: 'center',
+            opacity: 0.92,
+          }}
+        >
+          <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>
+            현재 LiDAR: {spec.displayName}
+          </div>
+          <div style={{ opacity: 0.88 }}>
+            반투명 영역이 지금 스캔 중인 공간입니다.
+          </div>
+          <div style={{ opacity: 0.88 }}>
+            화면의 점들은 이 LiDAR가 "본" 표면이에요.
+          </div>
+          <div style={{ opacity: 0.88 }}>
+            바닥의 원은 1m, 3m, 5m, 10m 거리를 나타냅니다.
+          </div>
+          <div style={{ opacity: 0.75, fontSize: 11, marginTop: 4 }}>
+            {spec.positioning}
+          </div>
+        </div>
+      )}
+
+      {/* Distance-ring legend — colors match DistanceRings.tsx RINGS[]. */}
+      <div
+        style={{
+          ...panel,
+          bottom: 16,
+          right: 16,
+          width: 130,
+          padding: '8px 10px',
+          borderRadius: 8,
+          background: 'rgba(20, 24, 32, 0.55)',
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
+          border: '1px solid rgba(255,255,255,0.08)',
+          fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+          fontSize: 11,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+        }}
+      >
+        <div style={{ fontWeight: 600, opacity: 0.85, marginBottom: 2 }}>
+          거리 기준
+        </div>
+        {[
+          { color: '#4ade80', label: '1m 녹' },
+          { color: '#60a5fa', label: '3m 청' },
+          { color: '#fbbf24', label: '5m 황' },
+          { color: '#f87171', label: '10m 적' },
+        ].map((r) => (
+          <div
+            key={r.label}
+            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+          >
+            <span
+              style={{
+                width: 10,
+                height: 10,
+                borderRadius: '50%',
+                background: r.color,
+                boxShadow: '0 0 4px rgba(0,0,0,0.6)',
+              }}
+            />
+            <span>{r.label}</span>
+          </div>
+        ))}
+      </div>
+
       {/* Controls hint */}
       <div
         style={{
@@ -79,10 +171,12 @@ export default function Overlay() {
           left: '50%',
           transform: 'translateX(-50%)',
           fontSize: 12,
-          opacity: 0.8,
+          opacity: 0.85,
+          fontFamily: "'Noto Sans KR', system-ui, sans-serif",
+          textAlign: 'center',
         }}
       >
-        WASD to move · Mouse to look · Click canvas to lock pointer
+        이동: WASD · 시점: 마우스 (캔버스 클릭 후) · ESC: 해제
       </div>
 
       {/* Perf readout */}

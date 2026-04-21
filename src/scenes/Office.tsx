@@ -42,6 +42,20 @@ const BOOKSHELVES: Array<{
   { pos: [6.6, 1.0, 0.0], size: [0.4, 2.0, 4.0], color: '#6b4f3a' },
 ]
 
+// Desktop items at ~0.8m height (on top of 0.8m desks → actual y ≈ 0.95–1.05m)
+// Gives 1–3m close-range geometry for lidars sampling near the viewer.
+const DESK_ITEMS: Array<
+  | { kind: 'monitor'; pos: [number, number, number] }
+  | { kind: 'cup'; pos: [number, number, number] }
+> = [
+  { kind: 'monitor', pos: [-4.5, 1.1, -3.2] },
+  { kind: 'monitor', pos: [0.0, 1.1, -3.2] },
+  { kind: 'monitor', pos: [4.5, 1.1, 3.2] },
+  { kind: 'cup', pos: [-4.0, 0.88, -3.0] },
+  { kind: 'cup', pos: [0.5, 0.88, 3.0] },
+  { kind: 'cup', pos: [4.0, 0.88, -2.8] },
+]
+
 // Walls: 4 thin boxes around 15×15 perimeter, 3m tall (no ceiling)
 // North/South walls: 15m wide × 3m tall × 0.3m thick
 // East/West walls: 15m deep × 3m tall × 0.3m thick
@@ -71,6 +85,9 @@ export default function Office() {
         <planeGeometry args={[15, 15]} />
         <meshStandardMaterial color="#b0a090" />
       </mesh>
+
+      {/* 1m grid overlay for spatial reference. */}
+      <gridHelper args={[15, 15, '#666', '#3a3f4a']} position={[0, 0.01, 0]} />
 
       {/* Walls */}
       {WALLS.map((w, i) => (
@@ -103,6 +120,32 @@ export default function Office() {
           <meshStandardMaterial color={b.color} />
         </mesh>
       ))}
+
+      {/* Desktop items (monitors + cups) — close-range detail around 1m */}
+      {DESK_ITEMS.map((it, i) => {
+        if (it.kind === 'monitor') {
+          return (
+            <group key={`di-${i}`}>
+              {/* Monitor screen */}
+              <mesh position={it.pos}>
+                <boxGeometry args={[0.5, 0.35, 0.05]} />
+                <meshStandardMaterial color="#1f2937" />
+              </mesh>
+              {/* Monitor stand */}
+              <mesh position={[it.pos[0], it.pos[1] - 0.22, it.pos[2]]}>
+                <boxGeometry args={[0.08, 0.18, 0.08]} />
+                <meshStandardMaterial color="#374151" />
+              </mesh>
+            </group>
+          )
+        }
+        return (
+          <mesh key={`di-${i}`} position={it.pos}>
+            <cylinderGeometry args={[0.05, 0.05, 0.1, 10]} />
+            <meshStandardMaterial color="#f3f4f6" />
+          </mesh>
+        )
+      })}
     </group>
   )
 }

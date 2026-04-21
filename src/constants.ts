@@ -14,7 +14,7 @@
 export const EYE_HEIGHT = 1.2
 
 /** Walking-pace movement speed in m/s; diagonal movement is normalized. */
-export const MOVE_SPEED = 3.0
+export const MOVE_SPEED = 1.2
 
 // ─── Point-cloud sizing ──────────────────────────────────────────────────────
 
@@ -33,7 +33,7 @@ export const MAX_POINTS_CAP = 150_000
  * Multiplied by `densityScale = sqrt(POINT_REF_COUNT / activePointCount)` to
  * keep SL-U-Fine visibly dense and ML-A-60 visibly sparse (CRITICAL-2).
  */
-export const POINT_BASE_SIZE = 0.08
+export const POINT_BASE_SIZE = 0.04
 
 /**
  * Reference point count (ML-A-60 baseline) for density-adaptive sizing.
