@@ -21,6 +21,11 @@ dist-ssr
 .omc/
 .claude/
 
+# Local presentation artifacts (not part of the web app)
+*.pptx
+SOSLAB_LiDAR_Simulator_세션_요약.md
+build-ppt.cjs
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
