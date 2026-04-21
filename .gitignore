@@ -11,9 +11,15 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
 .env.local
 .env.*.local
+.env.e2e
 *.tsbuildinfo
+
+# OMC / Claude Code local state
+.omc/
+.claude/
 
 # Editor directories and files
 .vscode/*
